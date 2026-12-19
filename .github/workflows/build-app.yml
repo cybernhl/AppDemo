@@ -6,6 +6,8 @@ name: Build AppDemo ConnectBot (Android, Desktop)
 # project 依賴嫁接；打 0.0.A tag 驗證 JitPack 後改 depend JitPack 座標，
 # 並移除下方 checkout connectcmpbot_rust 的步驟。
 # iOS 未納入：shared 的 iOS target 階段2 才開（russh cinterop），未驗證。
+# private repo 外部查不到 Actions 結果，最後一步把結果與 build log 尾段
+# 寫到 ci-status branch 供核對（ci-status/connectbot.txt）。
 
 on:
   push:
@@ -17,6 +19,8 @@ on:
 jobs:
   build-android-desktop:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout AppDemo
         uses: actions/checkout@v4
@@ -39,10 +43,14 @@ jobs:
           cache-disabled: true
 
       - name: Build Android Debug APK
-        run: ./gradlew :androidApp:assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug --stacktrace 2>&1 | tee build.log
 
       - name: Compile Desktop
-        run: ./gradlew :desktopApp:compileKotlin --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :desktopApp:compileKotlin --stacktrace 2>&1 | tee -a build.log
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
@@ -50,25 +58,19 @@ jobs:
           name: connectbot-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
 
-  # private repo 外部查不到 Actions 結果，把結果寫到 ci-status branch 供核對。
-  report-status:
-    needs: build-android-desktop
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout AppDemo
-        uses: actions/checkout@v4
-
       - name: Write CI status to ci-status branch
+        if: always() && github.event_name == 'push'
         env:
-          RESULT: ${{ needs.build-android-desktop.result }}
+          RESULT: ${{ job.status }}
           RUN_ID: ${{ github.run_id }}
           SHA: ${{ github.sha }}
         run: |
           mkdir -p ci-status
-          printf 'branch=connectbot\nresult=%s\nrun_id=%s\nsha=%s\n' "$RESULT" "$RUN_ID" "$SHA" > ci-status/connectbot.txt
+          {
+            printf 'branch=connectbot\nresult=%s\nrun_id=%s\nsha=%s\n' "$RESULT" "$RUN_ID" "$SHA"
+            echo '--- build.log tail ---'
+            tail -n 120 build.log 2>/dev/null || echo '(no build.log)'
+          } > ci-status/connectbot.txt
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch --orphan ci-status-tmp
