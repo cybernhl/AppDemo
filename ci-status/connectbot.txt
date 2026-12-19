@@ -1,0 +1,125 @@
+branch=connectbot
+result=success
+run_id=50494755961
+sha=f66399ce8057b5876c8bf33d67ea902c00d05870
+--- build.log tail ---
+> Task :shared:mergeAndroidMainAssets
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:processDebugResources
+> Task :androidApp:mergeDebugJniLibFolders
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :androidApp:mergeDebugAssets
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :androidApp:compressDebugAssets
+> Task :shared-communication:mergeAndroidMainJniLibFolders
+> Task :shared-communication:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared-communication:copyAndroidMainJniLibsProjectOnly
+> Task :androidApp:checkDebugDuplicateClasses
+> Task :androidApp:validateSigningDebug
+> Task :androidApp:writeDebugAppMetadata
+> Task :androidApp:writeDebugSigningConfigVersions
+> Task :shared-communication:compileAndroidMain
+> Task :shared-communication:bundleAndroidMainClassesToCompileJar
+> Task :androidApp:mergeDebugNativeLibs
+> Task :shared-communication:processAndroidMainJavaRes
+> Task :shared-communication:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:mergeExtDexDebug
+> Task :shared-communication:bundleAndroidMainClassesToRuntimeJar
+
+> Task :androidApp:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libsqliteJni.so. Run with --info option to learn more.
+
+> Task :shared:kspAndroidMain
+> Task :shared:copyRoomSchemas NO-SOURCE
+
+> Task :shared:compileAndroidMain
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/build/generated/ksp/android/androidMain/kotlin/org/connectbot/data/ConnectBotDatabaseConstructor.kt:5:8 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/src/androidMain/kotlin/org/connectbot/ui/theme/Theme.android.kt:60:20 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/src/commonMain/kotlin/org/connectbot/data/ConnectBotDatabase.kt:53:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/src/commonMain/kotlin/org/connectbot/ui/common/ColorSchemeUtils.kt:6:31 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+
+> Task :shared:processAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:processDebugJavaRes
+> Task :androidApp:dexBuilderDebug
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:mergeDebugGlobalSynthetics
+> Task :androidApp:packageDebug
+> Task :androidApp:assembleDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+
+[Incubating] Problems report is available at: file:///home/runner/work/AppDemo/AppDemo/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 52s
+73 actionable tasks: 73 executed
+Configuration cache entry stored.
+Calculating task graph as no cached configuration is available for tasks: :desktopApp:compileKotlin
+> Task :desktopApp:generateComposeResClass SKIPPED
+> Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopApp:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:checkJvmMainComposeLibrariesCompatibility
+> Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :shared:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :desktopApp:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktopApp:generateResourceAccessorsForMain SKIPPED
+> Task :shared:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :shared:convertXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :shared:generateComposeResClass UP-TO-DATE
+> Task :desktopApp:generateActualResourceCollectorsForMain SKIPPED
+> Task :shared:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :shared:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :shared-communication:kmpPartiallyResolvedDependenciesChecker
+> Task :shared-communication:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared-communication:jvmProcessResources NO-SOURCE
+> Task :shared:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :shared-communication:processJvmMainResources SKIPPED
+> Task :shared:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :shared:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :shared:assembleJvmMainResources
+> Task :shared:generateActualResourceCollectorsForJvmMain
+> Task :shared-communication:compileKotlinJvm
+> Task :shared-communication:compileJvmMainJava NO-SOURCE
+> Task :shared-communication:jvmMainClasses
+> Task :shared-communication:jvmJar
+> Task :shared:kspKotlinJvm
+> Task :shared:copyRoomSchemas NO-SOURCE
+> Task :shared:jvmProcessResources
+> Task :shared:processJvmMainResources SKIPPED
+
+> Task :shared:compileKotlinJvm
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/build/generated/ksp/jvm/jvmMain/kotlin/org/connectbot/data/ConnectBotDatabaseConstructor.kt:5:8 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/src/commonMain/kotlin/org/connectbot/data/ConnectBotDatabase.kt:53:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///home/runner/work/AppDemo/AppDemo/connectcmpbot_rust/shared/src/commonMain/kotlin/org/connectbot/ui/common/ColorSchemeUtils.kt:6:31 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+
+> Task :shared:compileJvmMainJava NO-SOURCE
+> Task :shared:jvmMainClasses
+> Task :shared:jvmJar
+> Task :desktopApp:compileKotlin
+
+[Incubating] Problems report is available at: file:///home/runner/work/AppDemo/AppDemo/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 19s
+18 actionable tasks: 12 executed, 6 up-to-date
+Configuration cache entry stored.
