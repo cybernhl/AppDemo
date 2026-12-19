@@ -137,3 +137,5 @@ target
 .kotlin
 *.podspec
 /common/common.podspec
+# Gradle wrapper jar 必須進 repo，CI 才能跑 gradlew
+!gradle/wrapper/gradle-wrapper.jar
