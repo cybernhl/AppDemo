@@ -1,0 +1,60 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose.compiler)
+}
+
+android {
+    // namespace 與 shared（org.connectbot）區隔，避免 R 類別衝突；
+    // applicationId 沿用原版 ConnectBot，debug 加 .debug 後綴。
+    namespace = "org.connectbot.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "org.connectbot"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            matchingFallbacks.add("release")
+        }
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // 過渡嫁接：project 依賴 connectcmpbot_rust 的 :shared（見 settings.gradle.kts）。
+    // 最終改 JitPack：implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
+    implementation(project(":shared"))
+    implementation(libs.androidx.activity.compose)
+}
