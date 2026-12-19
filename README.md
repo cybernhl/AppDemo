@@ -28,7 +28,7 @@ JitPack 發布成 library，本殼 depend JitPack 座標，
 settings 已含 JitPack repo，app 模組直接 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.K")
 ```
 
 KMP metadata 依平台解析 variant：Android 取 `shared-android` aar、
@@ -36,7 +36,7 @@ Desktop/JVM 取 `shared-jvm` jar；`shared-communication` 為傳遞依賴，
 也可單獨 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.A")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.K")
 ```
 
 ## 建置
@@ -52,9 +52,19 @@ implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.
 CI：`.github/workflows/build-app.yml`，push 到 `connectbot` branch 觸發，
 編 Android APK（artifact `connectbot-debug-apk`）與 Desktop compileKotlin。
 
+## 終端機實作狀態
+
+- Android：真 termlib（`org.connectbot:termlib:0.4.0`，libvterm native），
+  經 shared 的 common 抽象（`org.connectbot.terminal.ui`）接上，
+  含 OSC 9;4 進度回報。工具鏈：Kotlin 2.4.21、AGP 9.1.0、compileSdk 37.1。
+- Desktop/JVM：純文字 fallback（累積文字 + 鍵盤轉送），真終端機渲染
+  待移植（上游 termlib 只有 Android artifact、無 KMP variant）。
+- 通訊：FakeTransport echo，真 SSH 未接（下一批 russh）。
+
 ## 未驗證清單
 
-- 實機/模擬器實際執行（HostList → Console → FakeTransport echo 的畫面流程）。
-- iOS 殼編譯與執行（等階段 2 開 iOS target）。
-- Desktop 輸入焦點細節（特殊鍵/中文/焦點切換；階段 2 測細）。
-- 真 SSH 連線（目前 FakeTransport echo，階段 2 接 russh）。
+- 實機/模擬器實際渲染與輸入（真 termlib 只驗編譯與 APK 產出；
+  HostList → Console → FakeTransport echo 的畫面流程未實跑）。
+- iOS 殼編譯與執行（等開 iOS target + russh cinterop）。
+- Desktop 輸入焦點細節（特殊鍵/中文/焦點切換）與打包（只 compileKotlin）。
+- 真 SSH 連線（目前 FakeTransport echo，下一批接 russh）。
