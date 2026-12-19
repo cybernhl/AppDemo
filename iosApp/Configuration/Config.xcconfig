@@ -1,0 +1,11 @@
+TEAM_ID=
+
+PRODUCT_NAME=ConnectBot
+PRODUCT_BUNDLE_IDENTIFIER=org.connectbot.app$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
+
+// TODO(階段2): shared 的 iOS target 尚未開啟（russh 走 Kotlin/Native cinterop
+// 接 Rust staticlib C ABI），framework 路徑屆時依實際輸出調整。
+FRAMEWORK_SEARCH_PATHS = $(inherited) "$(SRCROOT)/../../connectcmpbot_rust/shared/build/xcode-frameworks/$(CONFIGURATION)" "$(BUILT_PRODUCTS_DIR)"
