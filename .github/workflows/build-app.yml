@@ -1,7 +1,7 @@
 name: Build AppDemo ConnectBot (Android, Desktop)
 
 # app 由這個 branch 的 GitHub Actions 產生；UI/通訊 library 來自
-# connectcmpbot_rust，經 JitPack 發布（shared:0.0.K），
+# connectcmpbot_rust，經 JitPack 發布（shared:0.0.L），
 # 不需 checkout library 原始碼。
 # iOS 未納入：shared 的 iOS target 階段2 才開（russh cinterop），未驗證。
 
@@ -35,6 +35,16 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew :androidApp:assembleDebug --stacktrace 2>&1 | tee /tmp/android.log
+
+      # APK 應含 russh native .so（arm64-v8a/x86_64）。
+      - name: Verify APK contains russh native
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -1)
+          echo "APK=$APK"
+          unzip -l "$APK" | grep -E "lib/(arm64-v8a|x86_64)/librussh_ffi.so"
+          echo "::notice::APK contains librussh_ffi.so"
 
       - name: Compile Desktop
         shell: bash
