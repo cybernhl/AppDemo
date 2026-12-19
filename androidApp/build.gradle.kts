@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // AGP 9 內建 Kotlin，不再套 org.jetbrains.kotlin.android。
     alias(libs.plugins.compose.compiler)
 }
 
