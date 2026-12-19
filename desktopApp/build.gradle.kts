@@ -21,9 +21,9 @@ kotlin {
 }
 
 dependencies {
-    // 過渡嫁接：project 依賴 connectcmpbot_rust 的 :shared（jvm target）。
-    // 最終改 JitPack：implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
-    implementation(project(":shared"))
+    // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
+    // KMP metadata 會依 JVM variant 解析到 shared-jvm jar。
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
 }

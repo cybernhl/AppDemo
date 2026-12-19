@@ -53,8 +53,9 @@ kotlin {
 }
 
 dependencies {
-    // 過渡嫁接：project 依賴 connectcmpbot_rust 的 :shared（見 settings.gradle.kts）。
-    // 最終改 JitPack：implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
-    implementation(project(":shared"))
+    // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
+    // KMP metadata 會依 Android variant 解析到 shared-android aar，
+    // shared-communication 為其傳遞依賴。
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
     implementation(libs.androidx.activity.compose)
 }

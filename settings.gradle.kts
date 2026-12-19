@@ -77,25 +77,9 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AppDemo"
 
-// ---------------------------------------------------------------------------
-// 過渡嫁接（第二批）：shared / shared-communication 暫以 project 依賴接
-// connectcmpbot_rust 原始碼。最終形態改 depend JitPack library：
-//   implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.A")
-// 打 0.0.A tag 驗證 JitPack 後，移除下方外部 project include。
-// 尋找順序：環境變數 CONNECTCMP_ROOT、CI checkout 的 ./connectcmpbot_rust、
-// 本機同層目錄 ../connectcmpbot_rust。
-// ---------------------------------------------------------------------------
-val connectcmpCandidates = listOfNotNull(
-    System.getenv("CONNECTCMP_ROOT")?.let { file(it) },
-    file("connectcmpbot_rust"),
-    file("../connectcmpbot_rust")
-)
-val connectcmpRoot = connectcmpCandidates.firstOrNull { it.resolve("shared/build.gradle.kts").exists() }
-    ?: error("找不到 connectcmpbot_rust 原始碼（試過 CONNECTCMP_ROOT、./connectcmpbot_rust、../connectcmpbot_rust）")
-
+// UI / 通訊 library 來自 connectcmpbot_rust，經 JitPack 發布（見上方
+// dependencyResolutionManagement 的 jitpack.io repo），座標：
+//   com.github.cybernhl.connectcmpbot_rust:shared:0.0.A
+// 本 branch 只含 app 宿主殼，不含 library 原始碼。
 include(":androidApp")
 include(":desktopApp")
-include(":shared")
-project(":shared").projectDir = connectcmpRoot.resolve("shared")
-include(":shared-communication")
-project(":shared-communication").projectDir = connectcmpRoot.resolve("shared-communication")
