@@ -49,3 +49,29 @@ jobs:
         with:
           name: connectbot-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
+
+  # private repo 外部查不到 Actions 結果，把結果寫到 ci-status branch 供核對。
+  report-status:
+    needs: build-android-desktop
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout AppDemo
+        uses: actions/checkout@v4
+
+      - name: Write CI status to ci-status branch
+        env:
+          RESULT: ${{ needs.build-android-desktop.result }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          mkdir -p ci-status
+          printf 'branch=connectbot\nresult=%s\nrun_id=%s\nsha=%s\n' "$RESULT" "$RUN_ID" "$SHA" > ci-status/connectbot.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git switch --orphan ci-status-tmp
+          git add ci-status/connectbot.txt
+          git commit -m "ci-status: connectbot $RESULT run $RUN_ID"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:ci-status
