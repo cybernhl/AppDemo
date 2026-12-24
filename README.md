@@ -29,7 +29,7 @@ russh Rust 真連線，CBSSH 尚未接入、選了明確拋錯）。
 settings 已含 JitPack repo，app 模組直接 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.L")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.N")
 ```
 
 KMP metadata 依平台解析 variant：Android 取 `shared-android` aar、
@@ -37,7 +37,7 @@ Desktop/JVM 取 `shared-jvm` jar；`shared-communication` 為傳遞依賴，
 也可單獨 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.L")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.N")
 ```
 
 ## 建置
