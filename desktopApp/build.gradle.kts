@@ -36,7 +36,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "org.connectbot"
+            // 安裝包顯示名就是 ConnectBot；applicationId/mainClass 仍 org.connectbot 不變。
+            // deb 格式規範小寫，jpackage 會正規化為 connectbot_1.0.0_amd64.deb。
+            packageName = "ConnectBot"
             packageVersion = "1.0.0"
         }
     }
