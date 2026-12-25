@@ -23,9 +23,9 @@ kotlin {
 dependencies {
     // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
     // KMP metadata 會依 JVM variant 解析到 shared-jvm jar。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.U")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.V")
     // main 顯式指定 Transport.sshEngine = SshEngine.RUSSH 需要型別在 classpath。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.U")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.V")
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
 }
@@ -35,7 +35,7 @@ compose.desktop {
         mainClass = "org.connectbot.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
             // 安裝包顯示名就是 ConnectBot；applicationId/mainClass 仍 org.connectbot 不變。
             // deb 格式規範小寫，jpackage 會正規化為 connectbot_1.0.0_amd64.deb。
             packageName = "ConnectBot"

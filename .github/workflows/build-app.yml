@@ -1,9 +1,11 @@
-name: Build AppDemo ConnectBot (Android, Desktop)
+name: Build AppDemo ConnectBot (Android, Desktop, iOS)
 
 # app 由這個 branch 的 GitHub Actions 產生；UI/通訊 library 來自
-# connectcmpbot_rust，經 JitPack 發布（shared:0.0.L），
-# 不需 checkout library 原始碼。
-# iOS 未納入：shared 的 iOS target 階段2 才開（russh cinterop），未驗證。
+# connectcmpbot_rust：Android/Desktop 經 JitPack 發布（shared:0.0.V），
+# 不需 checkout library 原始碼。iOS（0.0.V 起）因 JitPack 為 Linux
+# 建置、產不出 iOS variant，改 sibling checkout connectcmpbot_rust
+# tag 0.0.V 原始碼建 Shared framework（russh + libvterm cinterop）。
+# 簽章/真機/App Store 未驗證。
 
 on:
   push:
@@ -133,3 +135,125 @@ jobs:
             [ -n "$msg" ] && echo "::error file=$f::$msg"
           done
           exit 0
+
+  # iOS simulator build + launch smoke（0.0.V）：sibling checkout
+  # connectcmpbot_rust tag 0.0.V，xcodebuild 建 iosApp（build phase
+  # 跑 :shared:embedAndSignAppleFrameworkForXcode），simulator 安裝
+  # 啟動截圖。簽章關閉（CODE_SIGNING_ALLOWED=NO）；真機/簽章/App
+  # Store/IME 手感未驗證。失敗不遮，annotation 寫死因。
+  ios-simulator:
+    # Xcode 選最新（Compose 1.11 需 Xcode 26 iOS SDK）。
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout AppDemo
+        uses: actions/checkout@v4
+        with:
+          path: AppDemo
+
+      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.V)
+        uses: actions/checkout@v4
+        with:
+          repository: cybernhl/connectcmpbot_rust
+          ref: 0.0.V
+          path: connectcmpbot_rust
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Select latest Xcode / show layout
+        shell: bash
+        run: |
+          ls -d /Applications/Xcode*.app
+          LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "selecting $LATEST"
+          sudo xcode-select -s "$LATEST/Contents/Developer"
+          xcodebuild -version
+          ls -la
+          ls connectcmpbot_rust/shared/src/iosMain/kotlin/org/connectbot/
+
+      - name: Build iosApp for simulator (no signing)
+        timeout-minutes: 40
+        shell: bash
+        run: |
+          set -o pipefail
+          set +e
+          xcodebuild -project AppDemo/iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/ios-derived \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee /tmp/xcodebuild.log
+          RC=${PIPESTATUS[0]}
+          set -e
+          echo "::notice::xcodebuild rc=$RC"
+          exit $RC
+
+      - name: Verify app bundle id
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=$(find /tmp/ios-derived -name "ConnectBot.app" -type d | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist" | tee /tmp/bundle-id.log
+          grep -qx "org.connectbot.app" /tmp/bundle-id.log
+          ls -la "$APP"
+          echo "::notice::iosApp bundle id org.connectbot.app verified"
+
+      - name: Boot simulator, install, launch, screenshot
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=$(find /tmp/ios-derived -name "ConnectBot.app" -type d | head -1)
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          data=json.load(sys.stdin)
+          for runtime, devices in data['devices'].items():
+              if 'iOS' not in runtime: continue
+              for d in devices:
+                  if d.get('isAvailable') and 'iPhone' in d['name']:
+                      print(d['udid']); raise SystemExit
+          ")
+          echo "DEVICE=$DEVICE"
+          test -n "$DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl launch "$DEVICE" org.connectbot.app | tee /tmp/ios-launch.log
+          sleep 8
+          mkdir -p ios-artifacts
+          xcrun simctl io "$DEVICE" screenshot ios-artifacts/ios-launch.png
+          ls -la ios-artifacts
+          echo "::notice::iOS simulator launch OK (screenshot artifact; real device/signing/IME unverified)"
+
+      - name: Upload iOS screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshot
+          path: ios-artifacts/**
+          if-no-files-found: ignore
+
+      - name: Surface failure summary
+        if: failure()
+        shell: bash
+        run: |
+          for f in /tmp/xcodebuild.log /tmp/ios-launch.log; do
+            [ -f "$f" ] || continue
+            msg=$({ grep -E "error:|FAILED|FAILURE|What went wrong|Caused by|undefined|Undefined symbols|Could not|Unresolved" -A 6 "$f" || true; } | tail -100 | sed 's/%/%25/g' | paste -sd'|' - | sed 's/|/%0A/g')
+            [ -n "$msg" ] && echo "::error file=$f::$msg"
+          done
+          exit 0
+

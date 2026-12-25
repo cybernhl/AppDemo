@@ -152,7 +152,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "unset ANDROID_PREFS_ROOT\ncd \"$SRCROOT/..\"\nif [ -d \"../../shared\" ]; then\n  if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n    echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n    exit 0\n  fi\n  echo \"Found local shared module. Building via Gradle...\"\n  ./gradlew :shared:embedAndSignAppleFrameworkForXcode\nelse\n  echo \"Local shared module not found. Using remote shared dependency...\"\n  TARGET=\"iosSimulatorArm64\"\n  if [ \"$PLATFORM_NAME\" == \"iphoneos\" ]; then\n    TARGET=\"iosArm64\"\n  fi\n  BUILD_TYPE=\"debug\"\n  if [ \"$CONFIGURATION\" == \"Release\" ]; then\n    BUILD_TYPE=\"release\"\n  fi\n  ./gradlew prepareRemoteSharedFramework -PiosTarget=$TARGET -PbuildType=$BUILD_TYPE -PoutputPath=\"$BUILT_PRODUCTS_DIR\"\nfi\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\nLIBRARY_DIR=\"$SRCROOT/../../connectcmpbot_rust\"\nif [ ! -d \"$LIBRARY_DIR/shared\" ]; then\n  echo \"error: connectcmpbot_rust sibling checkout not found at $LIBRARY_DIR (iOS framework is built from sibling source, tag 0.0.V; JitPack Linux cannot produce iOS variant)\"\n  exit 1\nfi\ncd \"$LIBRARY_DIR\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

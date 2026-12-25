@@ -1,6 +1,6 @@
 import UIKit
 import SwiftUI
-// TODO(階段2): shared iOS target 開啟後產出 Shared framework，
+// Shared framework 由 connectcmpbot_rust :shared 產出（0.0.V），
 // MainViewController() 無參數（org.connectbot.MainViewControllerKt）。
 import Shared
 

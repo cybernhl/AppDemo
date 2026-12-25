@@ -79,7 +79,7 @@ rootProject.name = "AppDemo"
 
 // UI / 通訊 library 來自 connectcmpbot_rust，經 JitPack 發布（見上方
 // dependencyResolutionManagement 的 jitpack.io repo），座標：
-//   com.github.cybernhl.connectcmpbot_rust:shared:0.0.U
+//   com.github.cybernhl.connectcmpbot_rust:shared:0.0.V
 // 本 branch 只含 app 宿主殼，不含 library 原始碼。
 include(":androidApp")
 include(":desktopApp")

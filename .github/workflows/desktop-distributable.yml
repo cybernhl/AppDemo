@@ -1,9 +1,12 @@
 name: ConnectBot Desktop Distributable (Windows/macOS/Linux)
 
 # Desktop 安裝檔：三平台 createDistributable，artifact 供本地測試。
-# library 來自 connectcmpbot_rust JitPack（shared/shared-communication 0.0.U），
+# library 來自 connectcmpbot_rust JitPack（shared/shared-communication 0.0.V），
 # native（russh/cb_term dll/dylib/so）在 jar 資源內隨 app 打包。
 # macOS dmg 未簽章/未公證，下載後可能被 quarantine 擋，需右鍵開啟或 xattr -dr。
+# 比照 Omni 經驗：Actions 產出 macOS 包不能運行/安裝、本地編譯可跑，
+# 簽章/公證為推測未驗證。Windows 同時產 msi+exe；Linux deb
+# （Compose Desktop TargetFormat 無 AppImage）。
 
 on:
   push:
@@ -70,6 +73,12 @@ jobs:
           set -euo pipefail
           echo "== distributable =="
           ls -la "${{ matrix.dist-dir }}"
+          if [ "${{ matrix.label }}" = "windows" ]; then
+            ls -la desktopApp/build/compose/binaries/main/exe
+            for f in desktopApp/build/compose/binaries/main/exe/*; do
+              echo "::notice::windows exe $f size=$(stat -c%s "$f") bytes"
+            done
+          fi
           DIST=$(find "${{ matrix.dist-dir }}" -type f | head -1)
           test -n "$DIST"
           SIZE=$(stat -c%s "$DIST" 2>/dev/null || stat -f%z "$DIST")
@@ -119,5 +128,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.dist-dir }}/*
+          path: |
+            ${{ matrix.dist-dir }}/*
+            desktopApp/build/compose/binaries/main/exe/*
           if-no-files-found: error
