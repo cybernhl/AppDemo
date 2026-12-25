@@ -30,7 +30,7 @@ Android/Desktop 皆可）。
 settings 已含 JitPack repo，app 模組直接 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.O")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.Q")
 ```
 
 KMP metadata 依平台解析 variant：Android 取 `shared-android` aar、
@@ -38,7 +38,7 @@ Desktop/JVM 取 `shared-jvm` jar；`shared-communication` 為傳遞依賴，
 也可單獨 depend：
 
 ```kotlin
-implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.O")
+implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.Q")
 ```
 
 ## 建置

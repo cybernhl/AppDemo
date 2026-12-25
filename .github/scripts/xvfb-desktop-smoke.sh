@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Desktop Xvfb 啟動 smoke：在虛擬 X server 下跑 desktopApp，
-# 確認視窗能開、Compose 渲染不崩、截圖供檢查，xdotool 送基本鍵盤。
-# 真桌面差異（GPU/真鍵盤/IME/焦點細節）不在此驗證範圍。
+# Desktop Xvfb 啟動 smoke：在虛擬 X server 下跑 desktopApp 真終端機
+# smoke 模式（CONNECTBOT_TERMINAL_SMOKE=1，shared 0.0.Q）：確認視窗
+# 能開、ANSI 終端機內容渲染、截圖供檢查，xdotool 打字經鍵盤路徑
+# echo 回畫面並以 stdout marker 驗證輸入真的進了終端機。
+# 真桌面差異（GPU/真鍵盤/IME 組字/焦點手感）不在此驗證範圍。
 set -uo pipefail
 mkdir -p xvfb-artifacts
 
 export LIBGL_ALWAYS_SOFTWARE=1
 export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Dskiko.renderApi=SOFTWARE"
+export CONNECTBOT_TERMINAL_SMOKE=1
 
 ./gradlew :desktopApp:run --console=plain > xvfb-artifacts/desktop-run.log 2>&1 &
 APP_PID=$!
@@ -55,13 +58,21 @@ else
   echo "::warning::截圖失敗（import/scrot 皆不可用），只驗視窗與程序存活"
 fi
 
-# 基本鍵盤自動化：Tab 移動焦點、打字、Esc。只驗不崩，不驗輸入語意。
-xdotool key Tab Tab || true
+# 終端機鍵盤自動化：點視窗聚焦後打字，echo 應回畫面且 log 出現
+# TERMINAL-SMOKE-BUFFER:echo-hello；再送方向鍵與 Enter 驗 escape 路徑。
+xdotool mousemove 400 300 click 1 || true
 sleep 1
-xdotool type --delay 50 "xvfb-smoke" || true
-sleep 1
-xdotool key Escape || true
+xdotool type --delay 80 "echo-hello" || true
 sleep 2
+xdotool key Up Return || true
+sleep 2
+if ! grep -q "TERMINAL-SMOKE-BUFFER:echo-hello" xvfb-artifacts/desktop-run.log; then
+  echo "::error::鍵盤輸入未進終端機（log 無 TERMINAL-SMOKE-BUFFER:echo-hello）"
+  grep -a "TERMINAL-SMOKE" xvfb-artifacts/desktop-run.log | tail -5 || true
+  exit 1
+fi
+echo "::notice::terminal keyboard echo OK"
+grep -a "TERMINAL-SMOKE-BUFFER" xvfb-artifacts/desktop-run.log | tail -1
 
 if screenshot xvfb-artifacts/desktop-after-keys.png; then
   ls -l xvfb-artifacts/desktop-after-keys.png
@@ -78,6 +89,15 @@ for png in xvfb-artifacts/desktop-initial.png xvfb-artifacts/desktop-after-keys.
     fi
   fi
 done
+# 終端機截圖應含 ANSI 多色內容：相異顏色數門檻（純文字/空白畫面很低）。
+if command -v identify >/dev/null 2>&1 && [ -f xvfb-artifacts/desktop-after-keys.png ]; then
+  colors=$(identify -format "%k" xvfb-artifacts/desktop-after-keys.png 2>/dev/null || echo 0)
+  echo "::notice::desktop-after-keys.png distinct colors=$colors"
+  if [ "$colors" -lt 30 ]; then
+    echo "::error::截圖相異顏色過少（$colors），疑似終端機 ANSI 內容未渲染"
+    exit 1
+  fi
+fi
 
 if ! kill -0 "$APP_PID" 2>/dev/null; then
   echo "::error::desktopApp 在鍵盤操作後結束（疑似崩潰）"
