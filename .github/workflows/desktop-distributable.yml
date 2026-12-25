@@ -30,7 +30,7 @@ jobs:
             artifact: connectbot-desktop-windows
             dist-dir: desktopApp/build/compose/binaries/main/msi
             native-ext: dll
-          - os: macos-latest
+          - os: macos-26
             label: macos
             artifact: connectbot-desktop-macos
             dist-dir: desktopApp/build/compose/binaries/main/dmg
