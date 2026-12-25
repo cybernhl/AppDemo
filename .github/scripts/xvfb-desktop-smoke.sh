@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Desktop Xvfb 啟動 smoke：在虛擬 X server 下跑 desktopApp 真終端機
-# smoke 模式（CONNECTBOT_TERMINAL_SMOKE=1，shared 0.0.Q）：確認視窗
+# smoke 模式（CONNECTBOT_TERMINAL_SMOKE=1，shared 0.0.R）：確認視窗
 # 能開、ANSI 終端機內容渲染、截圖供檢查，xdotool 打字經鍵盤路徑
 # echo 回畫面並以 stdout marker 驗證輸入真的進了終端機。
 # 真桌面差異（GPU/真鍵盤/IME 組字/焦點手感）不在此驗證範圍。

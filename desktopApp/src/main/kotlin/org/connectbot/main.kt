@@ -60,7 +60,7 @@ private fun TerminalSmokeScreen() {
             append("\u001B[31mred\u001B[0m \u001B[33myellow\u001B[0m ")
             append("\u001B[38;5;196m256color\u001B[0m ")
             append("\u001B[48;2;30;80;160mtruecolor-bg\u001B[0m\r\n")
-            append("ANSI rendering + cursor + scrollback (shared 0.0.Q)\r\n")
+            append("ANSI rendering + cursor + scrollback (shared 0.0.R)\r\n")
             append("\u001B[36m$ \u001B[0m")
         }
         val bytes = banner.encodeToByteArray()

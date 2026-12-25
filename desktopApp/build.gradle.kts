@@ -23,7 +23,7 @@ kotlin {
 dependencies {
     // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
     // KMP metadata 會依 JVM variant 解析到 shared-jvm jar。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.Q")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.R")
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
 }
