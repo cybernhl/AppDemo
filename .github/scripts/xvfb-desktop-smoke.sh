@@ -109,4 +109,30 @@ if grep -qE "Exception in thread|FATAL|UnsatisfiedLinkError" xvfb-artifacts/desk
   grep -E "Exception in thread|FATAL|UnsatisfiedLinkError" -A 5 xvfb-artifacts/desktop-run.log | head -40
   exit 1
 fi
+# --- 真連線 smoke：Desktop UI 路徑連 CI sshd（預設 russh 引擎 +
+# prompt 回應），marker CONNECT-SMOKE-OK 才算過。0.0.T 前 CI 只測
+# 終端機 echo、沒測連線，使用者實測連不上卻 CI 全綠。
+echo "== connect smoke: desktopApp -> sshd 127.0.0.1:2222 =="
+CONNECT_LOG="xvfb-artifacts/connect-run.log"
+CONNECTBOT_CONNECT_SMOKE=1 CONNECTBOT_CONNECT_SMOKE_PORT=2222 \
+  CONNECTBOT_CONNECT_SMOKE_PASSWORD=smoke-pass \
+  timeout 120 ./gradlew :desktopApp:run --console=plain > "$CONNECT_LOG" 2>&1 &
+CONNECT_PID=$!
+CONNECT_OK=0
+for i in $(seq 1 55); do
+  sleep 2
+  if grep -q "CONNECT-SMOKE-OK" "$CONNECT_LOG" 2>/dev/null; then CONNECT_OK=1; break; fi
+  if grep -q "CONNECT-SMOKE-FAILED" "$CONNECT_LOG" 2>/dev/null; then break; fi
+  if ! kill -0 "$CONNECT_PID" 2>/dev/null; then break; fi
+done
+kill "$CONNECT_PID" 2>/dev/null || true
+pkill -f "org.connectbot.MainKt" 2>/dev/null || true
+grep -E "CONNECT-SMOKE-" "$CONNECT_LOG" || true
+if [ "$CONNECT_OK" -ne 1 ]; then
+  echo "::error::Desktop 真連線 smoke 失敗（缺 CONNECT-SMOKE-OK）"
+  tail -60 "$CONNECT_LOG" || true
+  exit 1
+fi
+echo "::notice::CONNECT-SMOKE-OK via Xvfb desktopApp"
+
 echo "::notice::XVFB-DESKTOP-SMOKE-OK window=$WINDOW_ID"

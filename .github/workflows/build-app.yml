@@ -95,8 +95,19 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb x11-apps xdotool imagemagick scrot libgl1-mesa-dri libegl1 libxkbcommon-x11-0 > /tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
+          sudo apt-get install -y -qq xvfb x11-apps xdotool imagemagick scrot libgl1-mesa-dri libegl1 libxkbcommon-x11-0 openssh-server > /tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
           which Xvfb xvfb-run xdotool import scrot
+
+      - name: Start sshd for connect smoke (demo/smoke-pass on 2222)
+        shell: bash
+        run: |
+          sudo useradd -m -s /bin/bash demo
+          echo 'demo:smoke-pass' | sudo chpasswd
+          sudo ssh-keygen -A
+          sudo mkdir -p /run/sshd
+          sudo /usr/sbin/sshd -p 2222 -o PasswordAuthentication=yes -o PubkeyAuthentication=no -o UsePAM=no
+          for i in $(seq 1 20); do (echo > /dev/tcp/127.0.0.1/2222) 2>/dev/null && break; sleep 1; done
+          echo "sshd listening on 2222"
 
       - name: Run desktopApp under Xvfb
         shell: bash
