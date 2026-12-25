@@ -24,6 +24,8 @@ dependencies {
     // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
     // KMP metadata 會依 JVM variant 解析到 shared-jvm jar。
     implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.U")
+    // main 顯式指定 Transport.sshEngine = SshEngine.RUSSH 需要型別在 classpath。
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.0.U")
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
 }
