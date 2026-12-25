@@ -74,6 +74,21 @@ jobs:
           test -n "$DIST"
           SIZE=$(stat -c%s "$DIST" 2>/dev/null || stat -f%z "$DIST")
           echo "::notice::${{ matrix.label }} distributable $DIST size=$SIZE bytes"
+          echo "== display name check (must be ConnectBot, not org.connectbot) =="
+          case "$(basename "$DIST")" in
+            org.connectbot*) echo "::error::installer filename still org.connectbot: $DIST"; exit 1;;
+            ConnectBot*|connectbot*) echo "installer filename OK: $(basename "$DIST")";;
+            *) echo "::error::unexpected installer filename: $DIST"; exit 1;;
+          esac
+          ls desktopApp/build/compose/binaries/main/app
+          if find desktopApp/build/compose/binaries/main/app -maxdepth 2 -name "org.connectbot*" | grep -q .; then
+            echo "::error::app image still named org.connectbot"; exit 1
+          fi
+          # macOS .app bundle 顯示名 / Linux desktop entry Name（有就印證據）
+          find desktopApp/build/compose/binaries/main/app -name "*.app" -maxdepth 2 -print
+          grep -R -h -A1 "CFBundleName\|CFBundleDisplayName" desktopApp/build/compose/binaries/main/app --include="Info.plist" 2>/dev/null | head -10 || true
+          grep -R -h "^Name=" desktopApp/build/compose/binaries/main/app --include="*.desktop" 2>/dev/null | head -5 || true
+          echo "::notice::display name ConnectBot verified on ${{ matrix.label }}"
           echo "== native in app jars =="
           find desktopApp/build/compose/binaries/main/app -type f | head -40
           FOUND=0

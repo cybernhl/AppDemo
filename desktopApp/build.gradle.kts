@@ -40,6 +40,20 @@ compose.desktop {
             // deb 格式規範小寫，jpackage 會正規化為 connectbot_1.0.0_amd64.deb。
             packageName = "ConnectBot"
             packageVersion = "1.0.0"
+            description = "ConnectBot SSH client"
+            windows {
+                // 安裝精靈/開始功能表顯示名 ConnectBot，不用 org.connectbot。
+                menuGroup = "ConnectBot"
+            }
+            macOS {
+                // .app/Dock 顯示名 ConnectBot；bundleID 是內部識別維持不變。
+                dockName = "ConnectBot"
+                bundleID = "org.connectbot"
+            }
+            linux {
+                // desktop entry 顯示名由 packageName 衍生為 ConnectBot。
+                menuGroup = "ConnectBot"
+            }
         }
     }
 }
