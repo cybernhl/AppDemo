@@ -70,3 +70,55 @@ jobs:
         with:
           name: connectbot-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
+
+  # Desktop Xvfb 啟動 smoke：虛擬 X server 下開視窗、Compose 渲染、
+  # 截圖 artifact、xdotool 基本鍵盤。真桌面 GPU/鍵盤/IME 未驗。
+  desktop-xvfb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout AppDemo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-disabled: true
+
+      - name: Install Xvfb and tools
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-apps xdotool imagemagick scrot libgl1-mesa-dri libegl1 libxkbcommon-x11-0 > /tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
+          which Xvfb xvfb-run xdotool import scrot
+
+      - name: Run desktopApp under Xvfb
+        shell: bash
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" bash .github/scripts/xvfb-desktop-smoke.sh 2>&1 | tee /tmp/xvfb.log
+
+      - name: Upload Xvfb screenshots and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-xvfb-screenshots
+          path: xvfb-artifacts/**
+          if-no-files-found: ignore
+
+      - name: Surface failure summary
+        if: failure()
+        shell: bash
+        run: |
+          for f in /tmp/xvfb.log xvfb-artifacts/desktop-run.log; do
+            [ -f "$f" ] || continue
+            msg=$(grep -E "::error|Exception|Error|FAILED|FAILURE|What went wrong|UnsatisfiedLink" -A 4 "$f" | tail -60 | sed 's/%/%25/g' | paste -sd'|' - | sed 's/|/%0A/g')
+            [ -n "$msg" ] && echo "::error file=$f::$msg"
+          done
+          exit 0
