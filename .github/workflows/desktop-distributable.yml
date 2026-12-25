@@ -75,16 +75,16 @@ jobs:
           SIZE=$(stat -c%s "$DIST" 2>/dev/null || stat -f%z "$DIST")
           echo "::notice::${{ matrix.label }} distributable $DIST size=$SIZE bytes"
           echo "== native in app jars =="
-          APPDIR=$(find desktopApp/build/compose/binaries/main/app -maxdepth 4 -type d -name lib | head -1)
-          echo "APPDIR=$APPDIR"
+          find desktopApp/build/compose/binaries/main/app -type f | head -40
           FOUND=0
-          for jar in "$APPDIR"/*.jar; do
-            if unzip -l "$jar" 2>/dev/null | grep -qE "native/.*\.(dll|dylib|so)"; then
+          while IFS= read -r jar; do
+            ENTRIES=$(jar tf "$jar" 2>/dev/null | grep -E "\.(dll|dylib|so)$" || true)
+            if [ -n "$ENTRIES" ]; then
               echo "-- $jar"
-              unzip -l "$jar" | grep -E "native/.*\.(dll|dylib|so)"
+              echo "$ENTRIES"
               FOUND=1
             fi
-          done
+          done < <(find desktopApp/build/compose/binaries/main/app -name "*.jar")
           if [ "$FOUND" != "1" ]; then
             echo "::error::no native dll/dylib/so found in app jars"
             exit 1
