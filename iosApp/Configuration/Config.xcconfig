@@ -6,11 +6,11 @@ PRODUCT_BUNDLE_IDENTIFIER=org.connectbot.app
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
 
-// Shared framework 由 connectcmpbot_rust 的 :shared 產出（0.0.V 起
+// Shared framework 由 connectcmpbot_rust 的 :shared 產出（0.0.X 起
 // iOS target 開啟：russh + libvterm cinterop staticlib）。
 // 佈局約定：AppDemo 與 connectcmpbot_rust 為 sibling checkout
 // （CI 與本機皆然），Xcode build phase 在 sibling repo 跑
 // :shared:embedAndSignAppleFrameworkForXcode，產物在此路徑。
 // JitPack 是 Linux 建置、產不出 iOS variant，故 iOS 不走 JitPack
-// 座標，改 sibling 原始碼建置（tag 0.0.V 對齊）。
+// 座標，改 sibling 原始碼建置（tag 0.0.X 對齊）。
 FRAMEWORK_SEARCH_PATHS = $(inherited) "$(SRCROOT)/../../connectcmpbot_rust/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"

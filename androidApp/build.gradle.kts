@@ -10,7 +10,7 @@ android {
     // namespace 與 shared（org.connectbot）區隔，避免 R 類別衝突；
     // applicationId 沿用原版 ConnectBot，debug 加 .debug 後綴。
     namespace = "org.connectbot.app"
-    // shared 0.0.V 內含 termlib 0.4.0（AAR 要求 compileSdk 37.1），
+    // shared 0.0.X 內含 termlib 0.4.0（AAR 要求 compileSdk 37.1），
     // API 37 起 platform 帶 minor 版號，須明示 minorApiLevel。
     compileSdk {
         version = release(37) {
@@ -62,6 +62,6 @@ dependencies {
     // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
     // KMP metadata 會依 Android variant 解析到 shared-android aar，
     // shared-communication 為其傳遞依賴。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.V")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.0.X")
     implementation(libs.androidx.activity.compose)
 }

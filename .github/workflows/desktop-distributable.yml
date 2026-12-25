@@ -1,7 +1,7 @@
 name: ConnectBot Desktop Distributable (Windows/macOS/Linux)
 
 # Desktop 安裝檔：三平台 createDistributable，artifact 供本地測試。
-# library 來自 connectcmpbot_rust JitPack（shared/shared-communication 0.0.V），
+# library 來自 connectcmpbot_rust JitPack（shared/shared-communication 0.0.X），
 # native（russh/cb_term dll/dylib/so）在 jar 資源內隨 app 打包。
 # macOS dmg 未簽章/未公證，下載後可能被 quarantine 擋，需右鍵開啟或 xattr -dr。
 # 比照 Omni 經驗：Actions 產出 macOS 包不能運行/安裝、本地編譯可跑，

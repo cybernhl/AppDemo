@@ -1,6 +1,6 @@
 import UIKit
 import SwiftUI
-// Shared framework 由 connectcmpbot_rust :shared 產出（0.0.V），
+// Shared framework 由 connectcmpbot_rust :shared 產出（0.0.X），
 // MainViewController() 無參數（org.connectbot.MainViewControllerKt）。
 import Shared
 

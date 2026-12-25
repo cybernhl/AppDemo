@@ -1,10 +1,10 @@
 name: Build AppDemo ConnectBot (Android, Desktop, iOS)
 
 # app 由這個 branch 的 GitHub Actions 產生；UI/通訊 library 來自
-# connectcmpbot_rust：Android/Desktop 經 JitPack 發布（shared:0.0.V），
-# 不需 checkout library 原始碼。iOS（0.0.V 起）因 JitPack 為 Linux
+# connectcmpbot_rust：Android/Desktop 經 JitPack 發布（shared:0.0.X），
+# 不需 checkout library 原始碼。iOS（0.0.X 起）因 JitPack 為 Linux
 # 建置、產不出 iOS variant，改 sibling checkout connectcmpbot_rust
-# tag 0.0.V 原始碼建 Shared framework（russh + libvterm cinterop）。
+# tag 0.0.X 原始碼建 Shared framework（russh + libvterm cinterop）。
 # 簽章/真機/App Store 未驗證。
 
 on:
@@ -136,8 +136,8 @@ jobs:
           done
           exit 0
 
-  # iOS simulator build + launch smoke（0.0.V）：sibling checkout
-  # connectcmpbot_rust tag 0.0.V，xcodebuild 建 iosApp（build phase
+  # iOS simulator build + launch smoke（0.0.X）：sibling checkout
+  # connectcmpbot_rust tag 0.0.X，xcodebuild 建 iosApp（build phase
   # 跑 :shared:embedAndSignAppleFrameworkForXcode），simulator 安裝
   # 啟動截圖。簽章關閉（CODE_SIGNING_ALLOWED=NO）；真機/簽章/App
   # Store/IME 手感未驗證。失敗不遮，annotation 寫死因。
@@ -151,11 +151,11 @@ jobs:
         with:
           path: AppDemo
 
-      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.V)
+      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.X)
         uses: actions/checkout@v4
         with:
           repository: cybernhl/connectcmpbot_rust
-          ref: 0.0.V
+          ref: 0.0.X
           path: connectcmpbot_rust
 
       - name: Set up JDK 21

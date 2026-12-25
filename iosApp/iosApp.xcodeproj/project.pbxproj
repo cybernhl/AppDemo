@@ -152,7 +152,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\nLIBRARY_DIR=\"$SRCROOT/../../connectcmpbot_rust\"\nif [ ! -d \"$LIBRARY_DIR/shared\" ]; then\n  echo \"error: connectcmpbot_rust sibling checkout not found at $LIBRARY_DIR (iOS framework is built from sibling source, tag 0.0.V; JitPack Linux cannot produce iOS variant)\"\n  exit 1\nfi\ncd \"$LIBRARY_DIR\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\nLIBRARY_DIR=\"$SRCROOT/../../connectcmpbot_rust\"\nif [ ! -d \"$LIBRARY_DIR/shared\" ]; then\n  echo \"error: connectcmpbot_rust sibling checkout not found at $LIBRARY_DIR (iOS framework is built from sibling source, tag 0.0.X; JitPack Linux cannot produce iOS variant)\"\n  exit 1\nfi\ncd \"$LIBRARY_DIR\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
