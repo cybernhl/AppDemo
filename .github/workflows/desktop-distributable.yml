@@ -1,0 +1,113 @@
+name: ConnectBot Desktop Distributable (Windows/macOS/Linux)
+
+# Desktop 安裝檔：三平台 createDistributable，artifact 供本地測試。
+# library 來自 connectcmpbot_rust JitPack（shared/shared-communication 0.0.U），
+# native（russh/cb_term dll/dylib/so）在 jar 資源內隨 app 打包。
+# macOS dmg 未簽章/未公證，下載後可能被 quarantine 擋，需右鍵開啟或 xattr -dr。
+
+on:
+  push:
+    branches: [ connectbot ]
+    paths:
+      - '.github/workflows/desktop-distributable.yml'
+      - 'desktopApp/**'
+  workflow_dispatch:
+
+jobs:
+  distributable:
+    name: distributable-${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+            artifact: connectbot-desktop-windows
+            dist-dir: desktopApp/build/compose/binaries/main/msi
+            native-ext: dll
+          - os: macos-latest
+            label: macos
+            artifact: connectbot-desktop-macos
+            dist-dir: desktopApp/build/compose/binaries/main/dmg
+            native-ext: dylib
+          - os: ubuntu-latest
+            label: linux
+            artifact: connectbot-desktop-linux
+            dist-dir: desktopApp/build/compose/binaries/main/deb
+            native-ext: so
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-disabled: true
+
+      - name: Install WiX (Windows MSI)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset -y --no-progress
+          }
+          $wix = Get-ChildItem "C:\Program Files (x86)\WiX Toolset*\bin" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($wix) { $wix.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append }
+          candle.exe -? | Select-Object -First 2
+
+      - name: Create distributable
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :desktopApp:createDistributable --stacktrace 2>&1 | tee /tmp/dist.log
+
+      - name: Verify distributable and native
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "== distributable =="
+          ls -la "${{ matrix.dist-dir }}"
+          DIST=$(find "${{ matrix.dist-dir }}" -type f | head -1)
+          test -n "$DIST"
+          SIZE=$(stat -c%s "$DIST" 2>/dev/null || stat -f%z "$DIST")
+          echo "::notice::${{ matrix.label }} distributable $DIST size=$SIZE bytes"
+          echo "== native in app jars =="
+          APPDIR=$(find desktopApp/build/compose/binaries/main/app -maxdepth 4 -type d -name lib | head -1)
+          echo "APPDIR=$APPDIR"
+          FOUND=0
+          for jar in "$APPDIR"/*.jar; do
+            if unzip -l "$jar" 2>/dev/null | grep -qE "native/.*\.(dll|dylib|so)"; then
+              echo "-- $jar"
+              unzip -l "$jar" | grep -E "native/.*\.(dll|dylib|so)"
+              FOUND=1
+            fi
+          done
+          if [ "$FOUND" != "1" ]; then
+            echo "::error::no native dll/dylib/so found in app jars"
+            exit 1
+          fi
+          echo "::notice::native present in ${{ matrix.label }} distributable app jars"
+
+      - name: Surface failure summary
+        if: failure()
+        shell: bash
+        run: |
+          [ -f /tmp/dist.log ] || exit 0
+          { grep -E "^e: |error:|FAILURE:|What went wrong|Could not|Unresolved|WiX|wix|fakeroot" -A 4 /tmp/dist.log || true; } | head -120 | while IFS= read -r line; do
+            esc=$(printf '%s' "$line" | sed 's/%/%25/g')
+            echo "::error::$esc"
+          done
+          tail -30 /tmp/dist.log | while IFS= read -r line; do
+            esc=$(printf '%s' "$line" | sed 's/%/%25/g')
+            echo "::error::$esc"
+          done
+
+      - name: Upload distributable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.dist-dir }}/*
+          if-no-files-found: error
