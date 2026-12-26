@@ -143,7 +143,8 @@ jobs:
   # Store/IME 手感未驗證。失敗不遮，annotation 寫死因。
   ios-simulator:
     # Xcode 選最新（Compose 1.11 需 Xcode 26 iOS SDK）。
-    runs-on: macos-26
+    # macos-26 runner 未取得（capacity，0.0.Z 升版 run），改 macos-latest。
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: Checkout AppDemo
@@ -151,11 +152,11 @@ jobs:
         with:
           path: AppDemo
 
-      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.X)
+      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.Z)
         uses: actions/checkout@v4
         with:
           repository: cybernhl/connectcmpbot_rust
-          ref: 0.0.X
+          ref: 0.0.Z
           path: connectcmpbot_rust
 
       - name: Set up JDK 21
