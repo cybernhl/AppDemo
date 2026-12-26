@@ -152,11 +152,11 @@ jobs:
         with:
           path: AppDemo
 
-      - name: Checkout connectcmpbot_rust (sibling, tag 0.0.Z)
+      - name: Checkout connectcmpbot_rust (sibling, tag 0.A.A)
         uses: actions/checkout@v4
         with:
           repository: cybernhl/connectcmpbot_rust
-          ref: 0.0.Z
+          ref: 0.A.A
           path: connectcmpbot_rust
 
       - name: Set up JDK 21
