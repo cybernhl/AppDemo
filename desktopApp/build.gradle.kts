@@ -57,3 +57,5 @@ compose.desktop {
         }
     }
 }
+
+// 0.A.D distributable macos capacity 重觸發（無行為變更）。
