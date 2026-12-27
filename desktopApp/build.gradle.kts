@@ -59,3 +59,4 @@ compose.desktop {
 }
 
 // 0.A.D distributable macos capacity 重觸發（無行為變更）。
+// distributable macos capacity 第二次重觸發。
