@@ -30,7 +30,8 @@ jobs:
             artifact: connectbot-desktop-windows
             dist-dir: desktopApp/build/compose/binaries/main/msi
             native-ext: dll
-          - os: macos-26
+          # macos-26 runner capacity cancelled（0.A.C run 52026629998），改 macos-latest（同 build-app）。
+          - os: macos-latest
             label: macos
             artifact: connectbot-desktop-macos
             dist-dir: desktopApp/build/compose/binaries/main/dmg
