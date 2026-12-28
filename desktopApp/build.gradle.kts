@@ -58,5 +58,5 @@ compose.desktop {
     }
 }
 
-// 0.A.F distributable macos capacity 重觸發（無行為變更）。
+// 0.A.F distributable macos capacity 再次重觸發（無行為變更）。
 // distributable macos capacity 第二次重觸發。
