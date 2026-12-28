@@ -23,9 +23,9 @@ kotlin {
 dependencies {
     // ConnectBot 跨平台 UI library（connectcmpbot_rust，JitPack 發布）。
     // KMP metadata 會依 JVM variant 解析到 shared-jvm jar。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.A.D")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared:0.A.F")
     // main 顯式指定 Transport.sshEngine = SshEngine.RUSSH 需要型別在 classpath。
-    implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.A.D")
+    implementation("com.github.cybernhl.connectcmpbot_rust:shared-communication:0.A.F")
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
 }
@@ -58,5 +58,5 @@ compose.desktop {
     }
 }
 
-// 0.A.D distributable macos capacity 重觸發（無行為變更）。
+// 0.A.F distributable macos capacity 重觸發（無行為變更）。
 // distributable macos capacity 第二次重觸發。
